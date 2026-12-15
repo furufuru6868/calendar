@@ -1,0 +1,1348 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>カレンダー</title>
+
+<style>
+:root {
+  --bg: #f5efe6;
+  --card: #fffdf9;
+  --accent: #a58b6f;
+  --text: #655446;
+  --muted: #998b7c;
+  --line: #e8dfd3;
+  --mine: #d6e4ed;
+  --partner: #eed6d9;
+  --both: #e6d5bf;
+  --red: #b96b6b;
+  --blue: #6489ab;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Hiragino Sans", sans-serif;
+  padding-bottom: 100px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  color: var(--text);
+}
+
+header {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px 20px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+header small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 0 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 14px #65544608;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 6px;
+}
+
+.month-header h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.arrow {
+  background: var(--bg);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 24px;
+}
+
+.today-btn {
+  background: var(--bg);
+  border-radius: 20px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.weekdays, .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  padding: 8px 0;
+  color: var(--muted);
+}
+
+.sunday {
+  color: var(--red);
+}
+
+.saturday {
+  color: var(--blue);
+}
+
+.day {
+  min-width: 0;
+  min-height: 82px;
+  background: #faf7f2;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 4px 2px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.day.blank {
+  background: transparent;
+  pointer-events: none;
+}
+
+.day.selected {
+  border-color: var(--accent);
+  background: #f0e5d7;
+}
+
+.day.today .day-number {
+  background: var(--accent);
+  color: white;
+}
+
+.day-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.event-chip {
+  font-size: 9px;
+  border-radius: 4px;
+  padding: 3px 2px;
+  margin-top: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mine {
+  background: var(--mine);
+}
+
+.partner {
+  background: var(--partner);
+}
+
+.both {
+  background: var(--both);
+}
+
+.more {
+  font-size: 9px;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 11px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.section-title {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-row:last-child {
+  border-bottom: none;
+}
+
+.event-bar {
+  width: 5px;
+  align-self: stretch;
+  min-height: 44px;
+  border-radius: 5px;
+}
+
+.event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-title {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.event-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.edit-btn {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.fab {
+  position: fixed;
+  right: max(22px, calc((100vw - 850px) / 2));
+  bottom: calc(85px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 32px;
+  box-shadow: 0 4px 15px #65544630;
+  z-index: 10;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 4px calc(10px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+
+.nav-btn {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  flex: 1;
+}
+
+.nav-btn.active {
+  color: var(--text);
+  font-weight: bold;
+}
+
+.nav-icon {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #30271f66;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-body {
+  background: var(--card);
+  width: 100%;
+  max-width: 600px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.close-btn {
+  background: var(--bg);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin: 16px 0 7px;
+  font-weight: 600;
+}
+
+input:not([type="checkbox"]),
+select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.check-row label {
+  margin: 0;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--accent);
+  color: white;
+  border-radius: 13px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.secondary-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--bg);
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.delete-btn {
+  width: 100%;
+  background: #f8e4e4;
+  color: var(--red);
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 10px;
+}
+
+.setting-text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+#storageWarning {
+  color: var(--red);
+  font-size: 13px;
+  padding: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 700px) {
+  .day {
+    min-height: 110px;
+  }
+
+  .event-chip {
+    font-size: 12px;
+  }
+
+  .modal {
+    align-items: center;
+  }
+
+  .modal-body {
+    border-radius: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>カレンダー</h1>
+    <small>Ver.0.1.0</small>
+  </div>
+  <small>Our schedule</small>
+</header>
+
+<main>
+
+<div id="storageWarning" hidden></div>
+
+<section id="calendarPage" class="page active">
+
+  <div class="card">
+    <div class="month-header">
+      <button class="arrow" onclick="moveMonth(-1)" aria-label="前月">‹</button>
+      <h2 id="monthLabel"></h2>
+      <button class="arrow" onclick="moveMonth(1)" aria-label="翌月">›</button>
+      <button class="today-btn" onclick="goToday()">今日</button>
+    </div>
+
+    <div class="weekdays">
+      <div class="weekday sunday">日</div>
+      <div class="weekday">月</div>
+      <div class="weekday">火</div>
+      <div class="weekday">水</div>
+      <div class="weekday">木</div>
+      <div class="weekday">金</div>
+      <div class="weekday saturday">土</div>
+    </div>
+
+    <div id="calendar" class="calendar"></div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="dot mine"></span>
+        <span id="legendMine">自分</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot partner"></span>
+        <span id="legendPartner">相手</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot both"></span>
+        2人の予定
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title" id="selectedLabel"></h2>
+    <div id="dayEvents"></div>
+  </div>
+
+</section>
+
+<section id="listPage" class="page">
+  <div class="card">
+    <h2 class="section-title">予定一覧・検索</h2>
+    <input id="searchInput"
+      type="search"
+      placeholder="予定名・場所・メモを検索"
+      oninput="renderList()">
+
+    <label for="filterOwner">表示する予定</label>
+    <select id="filterOwner" onchange="renderList()">
+      <option value="all">すべて</option>
+      <option value="mine">自分</option>
+      <option value="partner">相手</option>
+      <option value="both">2人の予定</option>
+    </select>
+
+    <div id="allEvents"></div>
+  </div>
+</section>
+
+<section id="settingsPage" class="page">
+  <div class="card">
+    <h2 class="section-title">プロフィール</h2>
+
+    <label for="myName">自分の名前</label>
+    <input id="myName" maxlength="30" placeholder="自分">
+
+    <label for="partnerName">相手の名前</label>
+    <input id="partnerName" maxlength="30" placeholder="相手">
+
+    <button class="primary-btn" onclick="saveNames()">
+      保存する
+    </button>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">データ管理</h2>
+
+    <button class="secondary-btn" onclick="backup()">
+      バックアップを保存
+    </button>
+
+    <button class="secondary-btn"
+      onclick="document.getElementById('restoreFile').click()">
+      バックアップを復元
+    </button>
+
+    <input type="file" id="restoreFile"
+      accept=".json,application/json"
+      onchange="restore(event)" hidden>
+
+    <p class="setting-text">
+      現在はこの端末内に予定を保存しています。
+      ブラウザのデータを削除すると予定も消える場合があります。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">共有カレンダー</h2>
+    <p class="setting-text">
+      2人でのリアルタイム共有は
+      Ver.0.2で追加予定です。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">アプリ情報</h2>
+    <p class="setting-text">
+      アプリ名：カレンダー<br>
+      バージョン：0.1.0<br>
+      デザイン：ナチュラルベージュ
+    </p>
+  </div>
+</section>
+
+</main>
+
+<button id="addButton" class="fab"
+  onclick="openEditor()" aria-label="予定を追加">＋</button>
+
+<nav>
+  <button class="nav-btn active"
+    data-page="calendarPage"
+    onclick="showPage('calendarPage')">
+    <span class="nav-icon">▦</span>
+    カレンダー
+  </button>
+
+  <button class="nav-btn"
+    data-page="listPage"
+    onclick="showPage('listPage')">
+    <span class="nav-icon">☰</span>
+    予定一覧
+  </button>
+
+  <button class="nav-btn"
+    data-page="settingsPage"
+    onclick="showPage('settingsPage')">
+    <span class="nav-icon">⚙</span>
+    設定
+  </button>
+</nav>
+
+<div id="editor" class="modal" hidden>
+  <div class="modal-body"
+    role="dialog" aria-modal="true"
+    aria-labelledby="editorTitle">
+
+    <div class="modal-header">
+      <h2 id="editorTitle">予定を追加</h2>
+      <button class="close-btn"
+        onclick="closeEditor()" aria-label="閉じる">×</button>
+    </div>
+
+    <form id="eventForm">
+
+      <label for="eventTitle">予定名</label>
+      <input id="eventTitle"
+        placeholder="お出かけ、仕事、飲み会など"
+        maxlength="100" required>
+
+      <label for="eventOwner">誰の予定？</label>
+      <select id="eventOwner">
+        <option value="mine">自分</option>
+        <option value="partner">相手</option>
+        <option value="both">2人の予定</option>
+      </select>
+
+      <label for="eventDate">日付</label>
+      <input type="date" id="eventDate" required>
+
+      <div class="check-row">
+        <input type="checkbox" id="allDay"
+          onchange="toggleTime()">
+        <label for="allDay">終日の予定</label>
+      </div>
+
+      <div id="timeFields" class="time-row">
+        <div>
+          <label for="startTime">開始時間</label>
+          <input type="time" id="startTime">
+        </div>
+        <div>
+          <label for="endTime">終了時間</label>
+          <input type="time" id="endTime">
+        </div>
+      </div>
+
+      <label for="eventPlace">場所</label>
+      <input id="eventPlace"
+        maxlength="200" placeholder="待ち合わせ場所など">
+
+      <label for="eventMemo">メモ</label>
+      <textarea id="eventMemo"
+        maxlength="2000" placeholder="自由に記入"></textarea>
+
+      <button type="submit" class="primary-btn">
+        予定を保存
+      </button>
+
+      <button type="button" id="deleteButton"
+        class="delete-btn"
+        onclick="deleteEvent()" hidden>
+        この予定を削除
+      </button>
+
+    </form>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const KEY = "couple_calendar_v1";
+
+const fresh = () => ({
+  version: 1,
+  events: [],
+  names: {
+    mine: "自分",
+    partner: "相手"
+  }
+});
+
+let state = fresh();
+let storageOK = true;
+let editingId = null;
+
+function dateString(d) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+
+function today() {
+  return dateString(new Date());
+}
+
+let selectedDate = today();
+let cursor = new Date();
+cursor.setDate(1);
+
+function validDate(s) {
+  if (typeof s !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return false;
+  }
+
+  const d = new Date(s + "T12:00:00");
+
+  return !Number.isNaN(d.getTime()) &&
+    dateString(d) === s;
+}
+
+function validTime(s) {
+  return typeof s === "string" &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+}
+
+function validState(s) {
+  if (!s || s.version !== 1 ||
+      !Array.isArray(s.events) ||
+      !s.names ||
+      typeof s.names.mine !== "string" ||
+      typeof s.names.partner !== "string" ||
+      !s.names.mine.trim() ||
+      !s.names.partner.trim() ||
+      s.names.mine.length > 30 ||
+      s.names.partner.length > 30) {
+    return false;
+  }
+
+  const ids = new Set();
+
+  for (const e of s.events) {
+    if (!e ||
+        typeof e.id !== "string" ||
+        !e.id ||
+        ids.has(e.id) ||
+        typeof e.title !== "string" ||
+        !e.title.trim() ||
+        e.title.length > 100 ||
+        !validDate(e.date) ||
+        !["mine","partner","both"].includes(e.owner) ||
+        typeof e.allDay !== "boolean" ||
+        typeof e.place !== "string" ||
+        e.place.length > 200 ||
+        typeof e.memo !== "string" ||
+        e.memo.length > 2000) {
+      return false;
+    }
+
+    if (e.allDay) {
+      if (e.start !== "" || e.end !== "") {
+        return false;
+      }
+    } else {
+      if (!validTime(e.start) ||
+          !validTime(e.end) ||
+          e.end <= e.start) {
+        return false;
+      }
+    }
+
+    ids.add(e.id);
+  }
+
+  return true;
+}
+
+function warn(message) {
+  $("storageWarning").textContent = message;
+  $("storageWarning").hidden = false;
+}
+
+try {
+  const raw = localStorage.getItem(KEY);
+
+  if (raw !== null) {
+    const parsed = JSON.parse(raw);
+
+    if (!validState(parsed)) {
+      throw new Error("Invalid data");
+    }
+
+    state = parsed;
+  }
+
+  localStorage.setItem(KEY, JSON.stringify(state));
+
+} catch (error) {
+  storageOK = false;
+  warn("保存データを読み込めません。データ保護のため通常の保存を停止しています。");
+}
+
+function save(next, recovery = false) {
+  if (!storageOK && !recovery) {
+    alert("データを保存できない状態です。");
+    return false;
+  }
+
+  if (!validState(next)) {
+    alert("データの形式が正しくありません。");
+    return false;
+  }
+
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+    state = next;
+    storageOK = true;
+    $("storageWarning").hidden = true;
+    return true;
+
+  } catch (error) {
+    alert("保存できませんでした。端末の空き容量などを確認してください。");
+    return false;
+  }
+}
+
+function clone() {
+  return JSON.parse(JSON.stringify(state));
+}
+
+function uid() {
+  return crypto.randomUUID?.() ||
+    Date.now() + "-" + Math.random();
+}
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+
+  if (className) {
+    node.className = className;
+  }
+
+  return node;
+}
+
+function ownerName(owner) {
+  if (owner === "both") return "2人の予定";
+  return state.names[owner];
+}
+
+function formatDate(s) {
+  const d = new Date(s + "T12:00:00");
+
+  return (d.getMonth() + 1) + "月" +
+    d.getDate() + "日（" +
+    "日月火水木金土"[d.getDay()] + "）";
+}
+
+function timeLabel(e) {
+  return e.allDay
+    ? "終日"
+    : e.start + " 〜 " + e.end;
+}
+
+function sortedEvents(events) {
+  return [...events].sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    Number(b.allDay) - Number(a.allDay) ||
+    a.start.localeCompare(b.start) ||
+    a.title.localeCompare(b.title, "ja")
+  );
+}
+
+function eventsOn(date) {
+  return sortedEvents(
+    state.events.filter(e => e.date === date)
+  );
+}
+
+function renderCalendar() {
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+
+  $("monthLabel").textContent =
+    year + "年" + (month + 1) + "月";
+
+  const root = $("calendar");
+  root.replaceChildren();
+
+  const firstDay =
+    new Date(year, month, 1).getDay();
+
+  const days =
+    new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    root.append(el("div", "", "day blank"));
+  }
+
+  for (let day = 1; day <= days; day++) {
+    const d = new Date(year, month, day);
+    const date = dateString(d);
+    const events = eventsOn(date);
+
+    const cell = el("button", undefined, "day");
+    cell.type = "button";
+    cell.setAttribute("aria-label", formatDate(date));
+    cell.setAttribute("aria-pressed", date === selectedDate);
+
+    if (date === selectedDate) {
+      cell.classList.add("selected");
+    }
+
+    if (date === today()) {
+      cell.classList.add("today");
+    }
+
+    const number = el("div", day, "day-number");
+
+    if (d.getDay() === 0) {
+      number.classList.add("sunday");
+    }
+
+    if (d.getDay() === 6) {
+      number.classList.add("saturday");
+    }
+
+    cell.append(number);
+
+    events.slice(0, 3).forEach(e => {
+      cell.append(
+        el("div", e.title, "event-chip " + e.owner)
+      );
+    });
+
+    if (events.length > 3) {
+      cell.append(
+        el("div", "+" + (events.length - 3) + "件", "more")
+      );
+    }
+
+    cell.onclick = () => {
+      selectedDate = date;
+      renderCalendar();
+      renderDay();
+    };
+
+    root.append(cell);
+  }
+
+  const remaining = (7 - (firstDay + days) % 7) % 7;
+
+  for (let i = 0; i < remaining; i++) {
+    root.append(el("div", "", "day blank"));
+  }
+
+  $("legendMine").textContent = state.names.mine;
+  $("legendPartner").textContent = state.names.partner;
+}
+
+function renderEventRows(root, events, showDate) {
+  root.replaceChildren();
+
+  if (!events.length) {
+    root.append(el("div", "予定はありません", "empty"));
+    return;
+  }
+
+  events.forEach(e => {
+    const row = el("div", undefined, "event-row");
+
+    const bar = el(
+      "div", undefined, "event-bar " + e.owner
+    );
+
+    const info = el("div", undefined, "event-info");
+
+    info.append(el("div", e.title, "event-title"));
+
+    const details = [
+      showDate ? formatDate(e.date) : "",
+      timeLabel(e),
+      ownerName(e.owner)
+    ].filter(Boolean).join(" ・ ");
+
+    info.append(el("div", details, "event-sub"));
+
+    if (e.place) {
+      info.append(
+        el("div", "場所：" + e.place, "event-sub")
+      );
+    }
+
+    if (e.memo) {
+      info.append(el("div", e.memo, "event-sub"));
+    }
+
+    const edit = el("button", "編集", "edit-btn");
+    edit.type = "button";
+    edit.onclick = () => openEditor(e.id);
+
+    row.append(bar, info, edit);
+    root.append(row);
+  });
+}
+
+function renderDay() {
+  $("selectedLabel").textContent =
+    formatDate(selectedDate);
+
+  renderEventRows(
+    $("dayEvents"),
+    eventsOn(selectedDate),
+    false
+  );
+}
+
+function renderList() {
+  const query = $("searchInput").value
+    .trim().toLowerCase();
+
+  const owner = $("filterOwner").value;
+
+  const filtered = state.events.filter(e => {
+    const matchesOwner =
+      owner === "all" || e.owner === owner;
+
+    const content = [
+      e.title, e.place, e.memo, e.date
+    ].join(" ").toLowerCase();
+
+    return matchesOwner && content.includes(query);
+  });
+
+  renderEventRows(
+    $("allEvents"),
+    sortedEvents(filtered),
+    true
+  );
+}
+
+function renderNames() {
+  $("myName").value = state.names.mine;
+  $("partnerName").value = state.names.partner;
+
+  for (const id of ["eventOwner", "filterOwner"]) {
+    const select = $(id);
+
+    select.querySelector('[value="mine"]')
+      .textContent = state.names.mine;
+
+    select.querySelector('[value="partner"]')
+      .textContent = state.names.partner;
+  }
+}
+
+function render() {
+  renderCalendar();
+  renderDay();
+  renderList();
+  renderNames();
+}
+
+function moveMonth(amount) {
+  const previousDay =
+    Number(selectedDate.slice(-2));
+
+  cursor.setDate(1);
+  cursor.setMonth(cursor.getMonth() + amount);
+
+  const maxDay = new Date(
+    cursor.getFullYear(),
+    cursor.getMonth() + 1,
+    0
+  ).getDate();
+
+  selectedDate = dateString(new Date(
+    cursor.getFullYear(),
+    cursor.getMonth(),
+    Math.min(previousDay, maxDay)
+  ));
+
+  renderCalendar();
+  renderDay();
+}
+
+function goToday() {
+  selectedDate = today();
+  cursor = new Date();
+  cursor.setDate(1);
+  renderCalendar();
+  renderDay();
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.toggle("active", p.id === id);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === id);
+  });
+
+  $("addButton").hidden = id === "settingsPage";
+
+  window.scrollTo(0, 0);
+}
+
+function toggleTime() {
+  const allDay = $("allDay").checked;
+
+  $("timeFields").hidden = allDay;
+  $("startTime").required = !allDay;
+  $("endTime").required = !allDay;
+}
+
+function openEditor(id = null) {
+  editingId = id;
+
+  const e = id
+    ? state.events.find(x => x.id === id)
+    : null;
+
+  if (id && !e) return;
+
+  $("editorTitle").textContent =
+    e ? "予定を編集" : "予定を追加";
+
+  $("eventTitle").value = e?.title || "";
+  $("eventOwner").value = e?.owner || "both";
+  $("eventDate").value = e?.date || selectedDate;
+  $("allDay").checked = e ? e.allDay : true;
+  $("startTime").value = e?.start || "10:00";
+  $("endTime").value = e?.end || "11:00";
+  $("eventPlace").value = e?.place || "";
+  $("eventMemo").value = e?.memo || "";
+
+  $("deleteButton").hidden = !e;
+
+  toggleTime();
+
+  $("editor").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeEditor() {
+  $("editor").hidden = true;
+  document.body.style.overflow = "";
+  editingId = null;
+}
+
+$("eventForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const allDay = $("allDay").checked;
+
+  const data = {
+    id: editingId || uid(),
+    title: $("eventTitle").value.trim(),
+    owner: $("eventOwner").value,
+    date: $("eventDate").value,
+    allDay,
+    start: allDay ? "" : $("startTime").value,
+    end: allDay ? "" : $("endTime").value,
+    place: $("eventPlace").value.trim(),
+    memo: $("eventMemo").value.trim()
+  };
+
+  if (!data.title || !validDate(data.date)) {
+    alert("予定名と日付を入力してください。");
+    return;
+  }
+
+  if (!allDay &&
+      (!validTime(data.start) ||
+       !validTime(data.end) ||
+       data.end <= data.start)) {
+    alert("終了時間は開始時間より後にしてください。");
+    return;
+  }
+
+  const next = clone();
+
+  if (editingId) {
+    const index = next.events.findIndex(
+      e => e.id === editingId
+    );
+
+    if (index === -1) return;
+
+    next.events[index] = data;
+
+  } else {
+    next.events.push(data);
+  }
+
+  if (!save(next)) return;
+
+  selectedDate = data.date;
+  cursor = new Date(data.date + "T12:00:00");
+  cursor.setDate(1);
+
+  closeEditor();
+  render();
+  showPage("calendarPage");
+});
+
+function deleteEvent() {
+  if (!editingId) return;
+
+  if (!confirm("この予定を削除しますか？")) {
+    return;
+  }
+
+  const next = clone();
+
+  next.events = next.events.filter(
+    e => e.id !== editingId
+  );
+
+  if (!save(next)) return;
+
+  closeEditor();
+  render();
+}
+
+function saveNames() {
+  const next = clone();
+
+  next.names.mine =
+    $("myName").value.trim() || "自分";
+
+  next.names.partner =
+    $("partnerName").value.trim() || "相手";
+
+  if (save(next)) {
+    render();
+    alert("名前を保存しました");
+  }
+}
+
+function backup() {
+  if (!storageOK) {
+    alert("保存データを正常に読み込めていません。");
+    return;
+  }
+
+  const data = JSON.stringify({
+    app: "カレンダー",
+    state
+  }, null, 2);
+
+  const blob = new Blob(
+    [data],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "calendar-" + today() + ".json";
+
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function restore(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+
+    if (data.app !== "カレンダー" ||
+        !validState(data.state)) {
+      throw new Error("Invalid backup");
+    }
+
+    if (!confirm(
+      "現在の予定をバックアップの内容で置き換えますか？"
+    )) {
+      return;
+    }
+
+    if (save(data.state, true)) {
+      render();
+      alert("復元しました");
+    }
+
+  } catch (error) {
+    alert("正しいバックアップファイルを選択してください。");
+
+  } finally {
+    event.target.value = "";
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
