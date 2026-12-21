@@ -388,5 +388,87 @@
   if (version) {
     version.textContent = "Ver.0.3.0";
   }
+  // 着せ替えメニューの折りたたみ
 
+  const themeToggle = document.createElement("button");
+
+  themeToggle.type = "button";
+
+  themeToggle.style.cssText = `
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    padding:10px 0;
+    background:transparent;
+    border:none;
+    color:var(--text);
+    font-size:15px;
+    font-weight:600;
+    text-align:left;
+  `;
+
+  function updateThemeToggle() {
+    const active = grid.querySelector(".active");
+    const key = active?.dataset.theme || "beige";
+    const theme = themes[key] || themes.beige;
+
+    themeToggle.innerHTML = `
+      <span>
+        着せ替えを変更
+        <small style="
+          display:block;
+          font-size:11px;
+          font-weight:400;
+          color:var(--muted);
+          margin-top:4px;
+        ">現在：${theme.name}</small>
+      </span>
+      <span style="
+        display:flex;
+        align-items:center;
+        gap:12px;
+      ">
+        <span style="
+          width:18px;
+          height:18px;
+          border-radius:50%;
+          background:${theme.colors[2]};
+        "></span>
+        <span>${grid.hidden ? "⌄" : "⌃"}</span>
+      </span>
+    `;
+
+    themeToggle.setAttribute(
+      "aria-expanded",
+      String(!grid.hidden)
+    );
+  }
+
+  themeCard.querySelector("h3")?.remove();
+  themeCard.querySelector("p")?.remove();
+
+  themeCard.prepend(themeToggle);
+
+  grid.hidden = true;
+
+  style.textContent += `
+    .theme-grid[hidden] {
+      display:none !important;
+    }
+  `;
+
+  themeToggle.onclick = () => {
+    grid.hidden = !grid.hidden;
+    updateThemeToggle();
+  };
+
+  grid.addEventListener("click", event => {
+    if (!event.target.closest(".theme-option")) return;
+
+    grid.hidden = true;
+    updateThemeToggle();
+  });
+
+  updateThemeToggle();
 })();
